@@ -122,7 +122,11 @@ ALTER SEQUENCE public.moon_moon_id_seq OWNED BY public.moon.moon_id;
 
 CREATE TABLE public.planet (
     planet_id integer NOT NULL,
-    name text
+    name text,
+    star_id integer,
+    type text,
+    orbital_period_in_days numeric(10,2),
+    has_life boolean
 );
 
 
@@ -156,7 +160,11 @@ ALTER SEQUENCE public.planet_planet_id_seq OWNED BY public.planet.planet_id;
 
 CREATE TABLE public.star (
     star_id integer NOT NULL,
-    name text
+    name text,
+    galaxy_id integer,
+    age_in_million_yrs integer,
+    distance_in_light_yrs numeric(10,2),
+    has_planets boolean
 );
 
 
@@ -216,9 +224,12 @@ ALTER TABLE ONLY public.star ALTER COLUMN star_id SET DEFAULT nextval('public.st
 -- Data for Name: galaxy; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
-INSERT INTO public.galaxy VALUES (1, 'Andromeda Galaxy', 'Spiral', 200000, 450.00, NULL, true);
-INSERT INTO public.galaxy VALUES (3, 'Sombrero Galaxy', 'Pecuilar', 105000, 800.00, NULL, false);
-INSERT INTO public.galaxy VALUES (2, 'Whirlpool Galaxy', 'Spiral', 76900, 160.00, NULL, false);
+INSERT INTO public.galaxy VALUES (1, 'Andromeda Galaxy', 'Spiral', 200000, 450.00, 'The closest large spiral galaxy to the Milky Way, about 2.5 million light-years away. It can be seen with the naked eye and is expected to merge with the Milky Way in a few billion years.', true);
+INSERT INTO public.galaxy VALUES (2, 'Whirlpool Galaxy', 'Spiral', 76900, 160.00, 'A spiral galaxy about 31 million light-years away, known for its well-defined arms. It is interacting with a smaller companion galaxy that tugs on one of its spiral arms.', false);
+INSERT INTO public.galaxy VALUES (3, 'Sombrero Galaxy', 'Pecuilar', 105000, 800.00, 'A galaxy about 31 million light-years away with a bright central bulge and a dark dust lane across its disk, which makes it look like a wide-brimmed hat.', false);
+INSERT INTO public.galaxy VALUES (4, 'Milky Way', 'Barred', 1000000, 1500.00, 'Our home galaxy, a barred spiral that contains the Sun and our solar system. From Earth it appears as a hazy band of light across the night sky', true);
+INSERT INTO public.galaxy VALUES (5, 'Triangulum Galaxy', 'Spiral', 60000, 50.00, 'A spiral galaxy about 2.7 million light-years away and the third largest member of our Local Group, after Andromeda and the Milky Way.', true);
+INSERT INTO public.galaxy VALUES (6, 'Large Magellanic Cloud', 'Irregular', 14000, 10.00, 'A small satellite galaxy of the Milky Way about 160000 light-years away. It looks like a detached piece of the Milky Way in southern skies', true);
 
 
 --
@@ -231,19 +242,30 @@ INSERT INTO public.galaxy VALUES (2, 'Whirlpool Galaxy', 'Spiral', 76900, 160.00
 -- Data for Name: planet; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
+INSERT INTO public.planet VALUES (1, 'Mercury', 1, 'Terrestrial', 88.00, false);
+INSERT INTO public.planet VALUES (2, 'Venus', 1, 'Terrestiral', 225.00, false);
+INSERT INTO public.planet VALUES (3, 'Earth', 1, 'Terrestrial', 365.25, true);
+INSERT INTO public.planet VALUES (4, 'Mars', 1, 'Terrestrial', 687.00, false);
+INSERT INTO public.planet VALUES (5, 'Jupiter', 1, 'Gas Giant', 4333.00, false);
 
 
 --
 -- Data for Name: star; Type: TABLE DATA; Schema: public; Owner: freecodecamp
 --
 
+INSERT INTO public.star VALUES (1, 'Sun', 4, 4600, 0.00, true);
+INSERT INTO public.star VALUES (2, 'Proxima Centauri', 4, 4850, 4.24, true);
+INSERT INTO public.star VALUES (3, 'Sirius', 4, 230, 8.60, false);
+INSERT INTO public.star VALUES (4, 'Betelgeuse', 4, 10, 550.00, false);
+INSERT INTO public.star VALUES (5, 'TRAPPIST-1', 4, 7600, 40.70, true);
+INSERT INTO public.star VALUES (6, 'R136a1', 6, 2, 163000.00, false);
 
 
 --
 -- Name: galaxy_galaxy_id_seq; Type: SEQUENCE SET; Schema: public; Owner: freecodecamp
 --
 
-SELECT pg_catalog.setval('public.galaxy_galaxy_id_seq', 3, true);
+SELECT pg_catalog.setval('public.galaxy_galaxy_id_seq', 6, true);
 
 
 --
@@ -257,14 +279,14 @@ SELECT pg_catalog.setval('public.moon_moon_id_seq', 1, false);
 -- Name: planet_planet_id_seq; Type: SEQUENCE SET; Schema: public; Owner: freecodecamp
 --
 
-SELECT pg_catalog.setval('public.planet_planet_id_seq', 1, false);
+SELECT pg_catalog.setval('public.planet_planet_id_seq', 5, true);
 
 
 --
 -- Name: star_star_id_seq; Type: SEQUENCE SET; Schema: public; Owner: freecodecamp
 --
 
-SELECT pg_catalog.setval('public.star_star_id_seq', 1, false);
+SELECT pg_catalog.setval('public.star_star_id_seq', 6, true);
 
 
 --
@@ -297,6 +319,22 @@ ALTER TABLE ONLY public.planet
 
 ALTER TABLE ONLY public.star
     ADD CONSTRAINT star_pkey PRIMARY KEY (star_id);
+
+
+--
+-- Name: planet planet_star_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: freecodecamp
+--
+
+ALTER TABLE ONLY public.planet
+    ADD CONSTRAINT planet_star_id_fkey FOREIGN KEY (star_id) REFERENCES public.star(star_id);
+
+
+--
+-- Name: star star_galaxy_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: freecodecamp
+--
+
+ALTER TABLE ONLY public.star
+    ADD CONSTRAINT star_galaxy_id_fkey FOREIGN KEY (galaxy_id) REFERENCES public.galaxy(galaxy_id);
 
 
 --
